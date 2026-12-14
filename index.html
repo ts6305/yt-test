@@ -34,7 +34,13 @@
   .radio input { margin-right: 8px; transform: scale(1.3); }
   #env { font-size: 12px; color: #9aa3b2; margin-bottom: 4px; word-break: break-all; }
   #warn { color: #ffb454; font-size: 14px; }
-  #playerWrap { width: 100%; max-width: 480px; aspect-ratio: 16 / 9; min-height: 200px; background: #000; border-radius: 8px; overflow: hidden; }
+  #playerWrap { position: relative; width: 100%; max-width: 480px; aspect-ratio: 16 / 9; min-height: 200px; background: #000; border-radius: 8px; overflow: hidden; }
+  #cover {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    background: #2a2f3a; color: #9aa3b2; font-size: 18px; font-weight: 700;
+  }
+  #cover.hidden { display: none; }
   #count { font-size: 72px; font-weight: 800; text-align: center; height: 96px; line-height: 96px; }
   #summary { font-size: 15px; white-space: pre-line; }
   #log { width: 100%; height: 240px; font-family: ui-monospace, Menlo, monospace; font-size: 12px;
@@ -57,7 +63,8 @@
   <div class="row"><button id="btnLoad">불러오기</button></div>
 </section>
 
-<div id="playerWrap"><div id="player"></div></div>
+<div id="playerWrap"><div id="player"></div><div id="cover">? 어떤 노래일까요</div></div>
+<div class="row" style="max-width:480px"><button class="sub" id="btnCover">영상 보이기</button></div>
 <div id="count"></div>
 
 <section>
@@ -87,6 +94,7 @@
     <li>A 방식에서 카운트다운 뒤 소리가 났나요? 안 났다면 B 방식은요?</li>
     <li>1초가 귀로 듣기에 1초에 가까웠나요?</li>
     <li>전체화면 버튼이 동작했나요?</li>
+    <li>영상을 가린 상태에서도 소리가 똑같이 났나요?</li>
   </ol>
 </section>
 
@@ -180,7 +188,10 @@
       videoId: id,
       playerVars: {
         playsinline: 1,
-        controls: 1,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
+        iv_load_policy: 3,
         rel: 0,
         start: Math.floor(startAt),
         origin: location.origin
@@ -323,6 +334,12 @@
   $('btn2').addEventListener('click', function () { L('--- 2초 듣기 ---'); playClip(2); });
   $('btnFs').addEventListener('click', fullscreen);
   $('btnCopy').addEventListener('click', copyLog);
+  $('btnCover').addEventListener('click', function () {
+    var c = $('cover');
+    var nowHidden = c.classList.toggle('hidden');
+    this.textContent = nowHidden ? '영상 가리기' : '영상 보이기';
+    L(nowHidden ? '영상 보이기 (정답 공개 상태)' : '영상 가리기');
+  });
 })();
 </script>
 </body>
